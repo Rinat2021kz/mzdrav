@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мастерская Здоровья — База знаний</title>
+<style>
+:root{--bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--border:#30363d;--green:#3fb950;--teal:#39d0c0;--text:#c9d1d9;--text2:#8b949e;--accent:#58a6ff;--yellow:#e3b341;--orange:#e87a3f;--red:#f85149}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;display:flex;min-height:100vh}
+#sidebar{width:260px;min-width:200px;background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.sb-head{padding:16px 14px 10px;border-bottom:1px solid var(--border)}
+.sb-head h1{font-size:13px;color:var(--green);font-weight:700;line-height:1.4}
+.sb-head p{font-size:10px;color:var(--text2);margin-top:2px}
+.sb-search{padding:8px 10px}
+.sb-search input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);font-size:12px;padding:5px 9px;outline:none}
+.sb-search input:focus{border-color:var(--accent)}
+.nav-title{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.8px;padding:10px 12px 3px;font-weight:600}
+nav ul{list-style:none;padding:2px 0}
+nav a{display:flex;align-items:center;gap:6px;padding:5px 12px;color:var(--text2);text-decoration:none;font-size:12px;border-left:2px solid transparent;transition:.15s}
+nav a:hover{background:var(--bg3);color:var(--text)}
+nav a.active{color:var(--green);border-left-color:var(--green);background:rgba(63,185,80,.08)}
+#main{margin-left:260px;flex:1}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 24px;position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between}
+.topbar h2{font-size:14px;font-weight:600}
+.topbar .meta{font-size:10px;color:var(--text2)}
+.content{padding:24px;max-width:860px}
+.section{display:none}.section.active{display:block}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,rgba(63,185,80,.09),rgba(57,208,192,.07));border:1px solid rgba(63,185,80,.2);border-radius:10px;padding:20px 24px;margin-bottom:20px}
+.hero h2{font-size:18px;font-weight:700;color:var(--green);margin-bottom:5px}
+.hero p{font-size:13px;color:var(--text2);line-height:1.7}
+.stats{display:flex;gap:18px;margin-top:12px;flex-wrap:wrap}
+.stat .num{font-size:17px;font-weight:700;color:var(--teal)}
+.stat .lbl{font-size:10px;color:var(--text2)}
+
+/* Cards */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin-bottom:12px}
+.card-t{font-size:13px;font-weight:600;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.card-b{font-size:13px;color:var(--text2);line-height:1.75}
+.card-b p{margin-bottom:7px}
+.card-b strong{color:var(--text)}
+.card-b ul{margin:5px 0 7px 16px}
+.card-b li{margin-bottom:3px}
+.card-b code{background:var(--bg3);padding:1px 5px;border-radius:3px;font-family:monospace;font-size:11px;color:var(--yellow)}
+.card-b h4{font-size:12px;color:var(--teal);margin:10px 0 5px}
+
+/* Alerts */
+.warn{background:rgba(232,122,63,.1);border:1px solid rgba(232,122,63,.3);border-radius:6px;padding:9px 13px;margin:8px 0;font-size:12px;color:var(--orange)}
+.info{background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.2);border-radius:6px;padding:9px 13px;margin:8px 0;font-size:12px;color:var(--accent)}
+.success{background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.2);border-radius:6px;padding:9px 13px;margin:8px 0;font-size:12px;color:var(--green)}
+
+/* Grid tiles */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;cursor:pointer;transition:.15s;text-decoration:none;display:block}
+.tile:hover{border-color:var(--green);transform:translateY(-1px)}
+.tile .ti{font-size:18px;margin-bottom:5px}
+.tile .tt{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.tile .td{font-size:11px;color:var(--text2);line-height:1.5}
+
+/* Steps */
+.steps{counter-reset:step;margin:16px 0}
+.step{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.step:last-child{border-bottom:none}
+.step-num{counter-increment:step;background:var(--green);color:#0d1117;font-size:11px;font-weight:700;border-radius:50%;width:24px;height:24px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-num::before{content:counter(step)}
+.step-body h3{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.step-body p{font-size:12px;color:var(--text2);line-height:1.65}
+.step-body a{color:var(--accent);text-decoration:none}
+.step-body a:hover{text-decoration:underline}
+.step-badge{display:inline-block;font-size:10px;background:rgba(63,185,80,.15);color:var(--green);border-radius:4px;padding:2px 6px;margin-top:5px}
+
+/* Lesson blocks (text + video) */
+.lesson{border:1px solid var(--border);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.lesson-head{background:var(--bg2);padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.lesson-head .lh-num{font-size:10px;background:rgba(57,208,192,.15);color:var(--teal);border-radius:4px;padding:2px 7px;font-weight:600;flex-shrink:0}
+.lesson-head .lh-title{font-size:13px;font-weight:600;color:var(--text)}
+.lesson-head .lh-dur{font-size:10px;color:var(--text2);margin-left:auto}
+.lesson-body{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.lesson-body.full{grid-template-columns:1fr}
+.lesson-text{padding:14px 16px;font-size:12px;color:var(--text2);line-height:1.75;border-right:1px solid var(--border)}
+.lesson-text p{margin-bottom:7px}
+.lesson-text ul{margin:5px 0 7px 14px}
+.lesson-text li{margin-bottom:3px}
+.lesson-text strong{color:var(--text)}
+.lesson-text h4{font-size:11px;color:var(--teal);margin:10px 0 5px;text-transform:uppercase;letter-spacing:.4px}
+.lesson-text .recipe-box{background:var(--bg3);border-radius:5px;padding:10px 12px;font-family:monospace;font-size:11px;color:var(--text);white-space:pre-wrap;margin:7px 0}
+.lesson-video{background:#000;display:flex;align-items:center;justify-content:center}
+.lesson-video video{width:100%;max-height:240px;display:block}
+/* narrow video (short clips) */
+.lesson-body.video-only{grid-template-columns:1fr}
+.lesson-body.video-only .lesson-video video{max-height:280px}
+
+/* FAQ */
+.faq-item{border-bottom:1px solid var(--border);padding:10px 0}
+.faq-item:last-child{border-bottom:none}
+.faq-q{font-size:13px;font-weight:600;color:var(--teal);cursor:pointer;display:flex;justify-content:space-between;user-select:none}
+.faq-q::after{content:'▸';color:var(--text2);transition:.2s}
+.faq-item.open .faq-q::after{transform:rotate(90deg)}
+.faq-a{font-size:12px;color:var(--text2);line-height:1.7;margin-top:7px;display:none}
+.faq-item.open .faq-a{display:block}
+
+/* Table */
+table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}
+th{background:var(--bg3);color:var(--text2);font-weight:600;padding:6px 10px;text-align:left;border:1px solid var(--border)}
+td{padding:6px 10px;border:1px solid var(--border);color:var(--text);vertical-align:top}
+tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+
+.recipe-box{background:var(--bg3);border-radius:5px;padding:12px 14px;font-family:monospace;font-size:11px;color:var(--text);white-space:pre-wrap;margin:8px 0}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* Section divider */
+.sec-divider{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;padding:16px 0 8px;border-bottom:1px solid var(--border);margin-bottom:12px;font-weight:600}
+</style>
+</head>
+<body>
+<div id="sidebar">
+  <div class="sb-head">
+    <h1>🌿 Мастерская Здоровья</h1>
+    <p>База знаний · 75 видео офлайн</p>
+  </div>
+  <div class="sb-search"><input type="text" id="si" placeholder="🔍 Поиск..." oninput="search(this.value)"></div>
+  <nav>
+    <div class="nav-title">Старт</div>
+    <ul>
+      <li><a href="#" class="active" onclick="show('start')" data-s="start">🚀 С чего начать</a></li>
+      <li><a href="#" onclick="show('home')" data-s="home">🏠 Обзор тем</a></li>
+      <li><a href="#" onclick="show('faq')" data-s="faq">❓ FAQ (22 вопроса)</a></li>
+    </ul>
+    <div class="nav-title">Протоколы + видео</div>
+    <ul>
+      <li><a href="#" onclick="show('ferment')" data-s="ferment">🧬 Ферментотерапия</a></li>
+      <li><a href="#" onclick="show('fasting')" data-s="fasting">🌙 Голодание и РДТ</a></li>
+      <li><a href="#" onclick="show('ap')" data-s="ap">🛡 Антипаразитарная программа</a></li>
+      <li><a href="#" onclick="show('microbiom')" data-s="microbiom">🦠 Ферментация и питание</a></li>
+    </ul>
+    <div class="nav-title">Справочник</div>
+    <ul>
+      <li><a href="#" onclick="show('coffee')" data-s="coffee">☕ Кофейная клизма</a></li>
+      <li><a href="#" onclick="show('lps')" data-s="lps">🔬 Липополисахариды</a></li>
+      <li><a href="#" onclick="show('recipes')" data-s="recipes">🥗 Рецепты</a></li>
+      <li><a href="#" onclick="show('contacts')" data-s="contacts">📞 Контакты</a></li>
+      <li><a href="#" onclick="show('rules')" data-s="rules">📋 Правила</a></li>
+    </ul>
+  </nav>
+</div>
+
+<div id="main">
+  <div class="topbar">
+    <h2 id="pt">С чего начать</h2>
+    <span class="meta">Мастерская Здоровья · 75 видео офлайн</span>
+  </div>
+  <div class="content">
+
+  <!-- === С ЧЕГО НАЧАТЬ === -->
+  <div class="section active" id="s-start">
+    <div class="hero">
+      <h2>🚀 С чего начать</h2>
+      <p>Материалов в канале много. Вот правильный порядок изучения — шаг за шагом, от основ к практике.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-t">📌 Главная идея канала</div>
+      <div class="card-b">
+        <p>Большинство хронических болезней имеют одну и ту же основу: <strong>паразиты, дисбиоз кишечника, системное воспаление</strong>. Стандартная медицина лечит симптомы, не устраняя причину.</p>
+        <p>В «Мастерской Здоровья» — последовательная система восстановления: сначала восстановить ферментативную активность, потом почистить организм голоданием, затем избавиться от паразитов и наладить правильное питание через ферментацию.</p>
+      </div>
+    </div>
+
+    <div class="sec-divider">Рекомендуемый порядок изучения</div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h3>Прочитайте FAQ</h3>
+          <p>Первым делом — ознакомьтесь с <a href="#" onclick="show('faq')">разделом FAQ</a>. Там собраны ответы на самые частые вопросы: с чего начать, что такое ферментотерапия, нужна ли кофейная клизма, как отменить подписку.</p>
+          <span class="step-badge">⏱ 10–15 минут</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h3>Ферментотерапия — первый шаг</h3>
+          <p>Начните с <a href="#" onclick="show('ferment')">раздела «Ферментотерапия»</a>. Протеолитические ферменты (Вобэнзим, серрапептаза и др.) запускают восстановление: разрушают биоплёнки, снижают воспаление, улучшают пищеварение. Это фундамент всего остального.</p>
+          <span class="step-badge">🎬 10 видео</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h3>Голодание — глубокое очищение</h3>
+          <p>После 2–4 недель на ферментах — <a href="#" onclick="show('fasting')">голодание и РДТ</a>. Голодание запускает аутофагию, перезагружает микробиом, уничтожает ленточных паразитов (без еды они не выживают). Изучите схемы и правильный выход — это критично.</p>
+          <span class="step-badge">🎬 12 видео</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h3>Антипаразитарная программа</h3>
+          <p>После голодания — <a href="#" onclick="show('ap')">АП (Альбендазол и др.)</a>. Организм уже подготовлен: ферменты разрушили биоплёнки, голод ослабил паразитов. Протравка даст максимальный эффект с минимальной интоксикацией. Обязательно сначала посмотрите видео по диагностике и ТБ.</p>
+          <span class="step-badge">🎬 25 видео</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num"></div>
+        <div class="step-body">
+          <h3>Ферментированное питание — на всю жизнь</h3>
+          <p><a href="#" onclick="show('microbiom')">Ферментация и микробиом</a> — это не временный протокол, а новый тип питания. Йогурт на Reuteri, ГФ-чечевица, овсяный квас — еда, которая восстанавливает и поддерживает кишечник. Осваивайте параллельно с остальными шагами.</p>
+          <span class="step-badge">🎬 28 видео</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="warn">⚠️ Не перескакивайте сразу на АП. Без подготовки (ферменты + голодание) интоксикация при протравке может быть очень тяжёлой.</div>
+
+    <div class="sec-divider">Быстрый доступ к разделам</div>
+    <div class="grid">
+      <a class="tile" href="#" onclick="show('faq')"><div class="ti">❓</div><div class="tt">FAQ — читать первым</div><div class="td">22 ответа на самые частые вопросы</div></a>
+      <a class="tile" href="#" onclick="show('ferment')"><div class="ti">🧬</div><div class="tt">Ферментотерапия</div><div class="td">Вобэнзим, ферменты, иммунитет — 10 видео</div></a>
+      <a class="tile" href="#" onclick="show('fasting')"><div class="ti">🌙</div><div class="tt">Голодание и РДТ</div><div class="td">Схемы, выход, КК — 12 видео</div></a>
+      <a class="tile" href="#" onclick="show('ap')"><div class="ti">🛡</div><div class="tt">АП программа</div><div class="td">Протокол и диагностика — 25 видео</div></a>
+      <a class="tile" href="#" onclick="show('microbiom')"><div class="ti">🦠</div><div class="tt">Ферментация</div><div class="td">Рецепты и микробиом — 28 видео</div></a>
+      <a class="tile" href="#" onclick="show('coffee')"><div class="ti">☕</div><div class="tt">Кофейная клизма</div><div class="td">Рецепт, правила, частота</div></a>
+    </div>
+  </div>
+
+  <!-- === ОБЗОР === -->
+  <div class="section" id="s-home">
+    <div class="hero"><h2>🏠 Обзор тем</h2><p>Все разделы базы знаний. Начните с раздела <a href="#" onclick="show('start')" style="color:var(--green)">«С чего начать»</a>.</p></div>
+    <div class="grid">
+      <a class="tile" href="#" onclick="show('start')"><div class="ti">🚀</div><div class="tt">С чего начать</div><div class="td">Правильный порядок изучения</div></a>
+      <a class="tile" href="#" onclick="show('faq')"><div class="ti">❓</div><div class="tt">FAQ</div><div class="td">22 ответа от администраторов</div></a>
+      <a class="tile" href="#" onclick="show('ferment')"><div class="ti">🧬</div><div class="tt">Ферментотерапия</div><div class="td">10 видео + протокол</div></a>
+      <a class="tile" href="#" onclick="show('fasting')"><div class="ti">🌙</div><div class="tt">Голодание и РДТ</div><div class="td">12 видео + схемы</div></a>
+      <a class="tile" href="#" onclick="show('ap')"><div class="ti">🛡</div><div class="tt">АП программа</div><div class="td">25 видео + протокол</div></a>
+      <a class="tile" href="#" onclick="show('microbiom')"><div class="ti">🦠</div><div class="tt">Ферментация</div><div class="td">28 видео + рецепты</div></a>
+      <a class="tile" href="#" onclick="show('coffee')"><div class="ti">☕</div><div class="tt">Кофейная клизма</div><div class="td">Рецепт и применение</div></a>
+      <a class="tile" href="#" onclick="show('lps')"><div class="ti">🔬</div><div class="tt">Липополисахариды</div><div class="td">Жирная еда и болезни</div></a>
+    </div>
+  </div>
+
+  <!-- === FAQ === -->
+  <div class="section" id="s-faq">
+    <div class="hero"><h2>❓ Часто задаваемые вопросы</h2><p>Официальные ответы администраторов канала. Прочитайте <strong>все</strong> — большинство вопросов уже здесь.</p></div>
+    <div class="card">
+      <div class="faq-item open"><div class="faq-q" onclick="faq(this)">1. С чего начать изучение материала?</div><div class="faq-a">Начните с раздела <strong>«С чего начать»</strong> в этом сайте — там собран правильный порядок. Из канала: сначала ознакомьтесь с путеводителем в закреплённом сообщении. Затем последовательно: Ферментотерапия → Голодание → Антипаразитарный Фокус → Ферментация.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">2. Что такое ферментотерапия?</div><div class="faq-a">Лечение с помощью протеолитических ферментов в специально подобранных дозах (Вобэнзим, Серрапептаза, Наттокиназа и др.). Принимаются <strong>натощак</strong> — тогда ферменты всасываются в кровь и работают системно. Не путать с ферментацией — приготовлением ферментированной пищи.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">3. Что такое кофейная клизма и как её делать?</div><div class="faq-a">3 ст.л. зернового кофе на 1 л воды. Вскипятить, кипятить 5 мин, на медленном огне 15 мин. Охладить до 36–39°C, процедить. Удерживать 15 минут. Подробная инструкция — в разделе «Кофейная клизма».</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">4. Нужно ли делать КК на АП и ферментотерапии?</div><div class="faq-a">Да, желательно. КК — мощный инструмент поддержки печени при интоксикации от гибели паразитов. При протравке особенно важна.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">5. Где контакты УЗИ-специалиста?</div><div class="faq-a">Елена Владимировна (Москва): <strong>+7 926 431-87-48</strong>. Администратор: <strong>+7 989 112-11-49</strong>. В клинике не говорить про паразитов — только лично с Еленой.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">6. Нужно ли делать перерыв в приёме ферментов?</div><div class="faq-a">Да. На животных ферментах — перерыв 5–7 дней каждые 20–25 дней. Поджелудочная к ферментам не привыкает.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">7. Как узнать есть ли у меня паразиты?</div><div class="faq-a">УЗИ у грамотного специалиста — самый надёжный метод. Кал под микроскопом выявляет только 10–20% случаев. Стандартные анализы на гельминты ненадёжны.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">8. АЦЦ и NAC — это одно и то же?</div><div class="faq-a">По сути да — одна молекула ацетилцистеина. NAC предпочтительнее: большая дозировка и в капсуле — не раздражает слизистые. АЦЦ — шипучие таблетки с меньшей дозировкой.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">9. Промокод БакЗдрав?</div><div class="faq-a"><code style="font-size:13px;background:var(--bg3);padding:3px 10px;border-radius:4px;color:var(--yellow)">vladimast</code></div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">10. Как отключить автопродление подписки?</div><div class="faq-a">Зайдите в бот @tribute или @masterzdrav_bot и отключите автопродление в настройках.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">11. Можно ли совмещать голодание с АП?</div><div class="faq-a">Возможно — голод помогает избавиться от ленточных паразитов. При сильной интоксикации — выйти из голодания и продолжить АП на питании.</div></div>
+      <div class="faq-item"><div class="faq-q" onclick="faq(this)">12. Вопросы по подписке и доступу?</div><div class="faq-a">Владимир Мастеров: @vladimast в Telegram.</div></div>
+    </div>
+  </div>
+
+  <!-- === ФЕРМЕНТОТЕРАПИЯ === -->
+  <div class="section" id="s-ferment">
+    <div class="hero">
+      <h2>🧬 Ферментотерапия</h2>
+      <p>Первый шаг в системе восстановления. Протеолитические ферменты натощак — разрушают биоплёнки, снижают воспаление, запускают иммунную перестройку. 10 видео + текстовые объяснения.</p>
+    </div>
+
+    <div class="sec-divider">Часть 1 — Введение в ферментотерапию</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 1</span>
+        <span class="lh-title">Что такое ферментотерапия и почему это работает</span>
+        <span class="lh-dur">~50 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p><strong>Ферментотерапия</strong> — приём протеолитических ферментов в высоких дозах <em>натощак</em>, чтобы они всасывались в кровь и работали системно, а не только как пищеварительные.</p>
+          <h4>Как это работает:</h4>
+          <ul>
+            <li>Ферменты расщепляют фибрин — защитную оболочку, которую строят паразиты и опухолевые клетки</li>
+            <li>Разрушают биоплёнки патогенных бактерий</li>
+            <li>Снижают системное воспаление</li>
+            <li>Восстанавливают работу иммунной системы (NK-клетки, макрофаги)</li>
+          </ul>
+          <h4>Главное правило:</h4>
+          <p>Принимать строго <strong>натощак</strong> — за 30–40 минут до еды или через 1,5–2 часа после. С едой ферменты работают только как пищеварительные и не всасываются системно.</p>
+          <div class="warn" style="margin-top:8px">⚠️ Не принимайте с едой — эффект будет нулевым.</div>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/10DNY1URkAzDDfzzPIelXjLfb0gyyrdad/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 2</span>
+        <span class="lh-title">Ферменты, иммунитет и противораковая защита</span>
+        <span class="lh-dur">~50 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Продолжение: как ферменты влияют на иммунную систему и онкологическую защиту.</p>
+          <h4>Ключевые механизмы:</h4>
+          <ul>
+            <li>Расщепление иммунных комплексов — снижение аутоиммунной нагрузки</li>
+            <li>Активация NK-клеток (natural killers) — первая линия защиты от рака и вирусов</li>
+            <li>Уменьшение вязкости крови — профилактика тромбозов</li>
+            <li>Противовоспалительный эффект без побочек НПВС</li>
+          </ul>
+          <h4>Кому особенно нужна:</h4>
+          <ul>
+            <li>Аутоиммунные заболевания</li>
+            <li>Хронические воспаления</li>
+            <li>Онкологические риски</li>
+            <li>Тромбофилия, варикоз</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1l6mGU6dYCkdhd5Hx95pc7sqrzR8VDWuv/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">Часть 2 — Иммунитет и как работает иммунная система</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 3</span>
+        <span class="lh-title">Ферменты и иммунитет (ч.1)</span>
+        <span class="lh-dur">~1 ч 15 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Состав Вобэнзима (1 таблетка):</h4>
+          <div class="recipe-box">Панкреатин  300 FIP | Папаин      90 FIP
+Бромелаин  225 FIP | Трипсин    360 FIP
+Липаза      34 FIP | Амилаза     50 FIP
+Химотрипсин 300 FIP | Рутозид   50 мг
+Итого протеазы ≈ 1200 FIP = 11 550 HUT</div>
+          <h4>Конвертация единиц:</h4>
+          <div class="recipe-box">Протеаза: 1 FIP = 62.5 USP
+Амилаза:  1 FIP = 4.15 USP
+Липаза:   1 FIP ≈ 2.5 LU</div>
+          <p>Это нужно, чтобы сравнивать препараты разных производителей и правильно подбирать дозу.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1fzsl0Se7jEqsXPhsF7DksbbXTwq9eHoV/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 4</span>
+        <span class="lh-title">Ферменты и иммунитет (ч.2)</span>
+        <span class="lh-dur">~1 ч 15 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Схема приёма ферментов:</h4>
+          <ul>
+            <li>Начало: 1–2 таблетки × 3 раза в день</li>
+            <li>Постепенное наращивание до терапевтической дозы</li>
+            <li>Перерыв 5–7 дней каждые 20–25 дней</li>
+            <li>Поджелудочная к ферментам не привыкает</li>
+          </ul>
+          <h4>Что ожидать в начале:</h4>
+          <p>В первые дни возможно усиление симптомов — это реакция Яриша–Герксхаймера: массовая гибель патогенов. Признак того, что ферменты работают. Снизьте дозу или добавьте КК.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1jNEKcBvHhNHXfnuIpBfSL5S85_14RaKG/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 5</span>
+        <span class="lh-title">Как работает иммунитет (большой эфир)</span>
+        <span class="lh-dur">1:50:15</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Темы эфира:</h4>
+          <ul>
+            <li>Врождённый и адаптивный иммунитет</li>
+            <li>Роль NK-клеток и Т-лимфоцитов</li>
+            <li>Как паразиты и биоплёнки подавляют иммунный ответ</li>
+            <li>Почему антибиотики не решают проблему</li>
+            <li>Серрапептаза vs Вобэнзим vs Наттокиназа</li>
+          </ul>
+          <div class="info">💡 Один из самых важных эфиров. Рекомендуем посмотреть полностью.</div>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1QT30JINAzdlLGxjW4NYmOaVydpHf3SiY/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 6</span>
+        <span class="lh-title">Вобэнзим: дозировки и нюансы</span>
+        <span class="lh-dur">~1 ч 30 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Терапевтические дозировки:</h4>
+          <ul>
+            <li>Базовая: 5 таб × 3 раза в день</li>
+            <li>Усиленная: 7–10 таб × 3 раза в день</li>
+            <li>Первые 3 дня: начинать с 3 × 3</li>
+          </ul>
+          <h4>Хранение:</h4>
+          <p>Ферменты теряют активность от тепла. Держите в холодильнике или в прохладном месте, не выше 25°C.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/15TkQ3ieSwg5XDCstJ9a0G3RASg6NtgFv/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 7</span>
+        <span class="lh-title">Ферменты на голодании</span>
+        <span class="lh-dur">~1 ч 30 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Можно и нужно ли принимать ферменты во время голодания? Как это влияет на эффект голода?</p>
+          <h4>Ответ канала:</h4>
+          <ul>
+            <li>На водном голоде — ферменты <strong>можно</strong> и <strong>нужно</strong></li>
+            <li>На сухом голоде — осторожно, малые дозы</li>
+            <li>Ферменты усиливают аутофагию — распад больных клеток</li>
+            <li>Усиливают расщепление биоплёнок паразитов</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1SwRH6bPzJscY3l6lMgdhd-MWgBzqDnmg/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">Часть 3 — Новые эфиры 2025–2026</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 8</span>
+        <span class="lh-title">Новый большой эфир (ч.1)</span>
+        <span class="lh-dur">~2 ч</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Обновлённые протоколы ферментотерапии с учётом опыта участников канала. Новые препараты, скорректированные схемы, ответы на вопросы подписчиков.</p>
+          <div class="info">💡 Новый материал — смотрите после базовых уроков 1–7</div>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1FDrvIAWeKWB3sniVWVLmoyI-e1ZXvMJR/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 9</span>
+        <span class="lh-title">Новый большой эфир (ч.2)</span>
+        <span class="lh-dur">~20 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Продолжение нового эфира. Практические вопросы и ответы по ферментотерапии.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/11CHUquLjo0C96O5JpQBuq5JMdVJ3l02I/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 10</span>
+        <span class="lh-title">Эфир 2025 — актуальные обновления</span>
+        <span class="lh-dur">~20 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Самый свежий материал по ферментотерапии. Новые схемы, новые препараты, опыт участников.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1HgsAszVd2fkYDE_6nsEzzsxgVsrNDU14/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === ГОЛОДАНИЕ === -->
+  <div class="section" id="s-fasting">
+    <div class="hero">
+      <h2>🌙 Голодание и РДТ</h2>
+      <p>Второй шаг. Голодание запускает аутофагию, перезагружает микробиом и уничтожает ленточных паразитов. 12 видео с объяснениями.</p>
+    </div>
+
+    <div class="sec-divider">Часть 1 — Основы голодания</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 1</span>
+        <span class="lh-title">Как правильно начать голодать</span>
+        <span class="lh-dur">1:30:17</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Основополагающий эфир. С чего начать, какие типы голодания существуют и как подготовиться.</p>
+          <h4>Типы голодания в канале:</h4>
+          <ul>
+            <li><strong>Сухое (СГ)</strong> — без еды и воды. Максимальная аутофагия.</li>
+            <li><strong>Водное (ВГ)</strong> — только вода. Легче переносится.</li>
+            <li><strong>На соках</strong> — мягкий вариант РДТ</li>
+            <li><strong>Интервальное 16:8 / 18:6</strong> — ежедневное</li>
+          </ul>
+          <h4>Зачем голодать:</h4>
+          <ul>
+            <li>Аутофагия — самоочищение клеток (Нобелевская премия 2016)</li>
+            <li>Ленточные паразиты без пищи погибают или ослабевают</li>
+            <li>Перезагрузка кишечного микробиома</li>
+            <li>Снижение инсулинорезистентности</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1tZflJnbR9_2S-xca3EdJBvIXfwRbFI_A/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 2</span>
+        <span class="lh-title">Дополнение по голоданию — нюансы и детали</span>
+        <span class="lh-dur">1:38:06</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Схемы РДТ (7 дней):</h4>
+          <div class="recipe-box">Щадящий: пауза → фрукты/салат → пауза → фрукты
+→ пауза → фрукты → пауза → выход
+
+Базовый: СГ → соки 1000мл → СГ → СГ
+→ соки → СГ → СГ → выход
+
+Продвинутый (д.1,3,4,6,7 — пауза без воды;
+д.2,5 — пауза на воде) → выход</div>
+          <h4>Ацидотический криз:</h4>
+          <p>На 3–5 день — головокружение, тошнота, запах ацетона изо рта. Это нормально — организм переходит на эндогенное питание (жирные кислоты). Важно переждать.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1Q5hOuYG-oLeGjmC9qyB_xvCiGvaU_iZi/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 3</span>
+        <span class="lh-title">Влияние голодания на микрофлору кишечника</span>
+        <span class="lh-dur">39:34</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Голодание не только «чистит» — оно меняет состав микробиома. Что происходит с бактериями во время и после голода.</p>
+          <h4>Что происходит:</h4>
+          <ul>
+            <li>Патогенные бактерии без пищи гибнут первыми</li>
+            <li>Полезные бактерии адаптируются лучше</li>
+            <li>После выхода — «окно» для заселения пробиотиками</li>
+            <li>Ферментированные продукты после голода особенно эффективны</li>
+          </ul>
+          <div class="success">✅ После голодания — идеальное время начать йогурт на Reuteri и ГФ-продукты</div>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1ekIvfEDSMkDc06nVGWvPKGwoAhDeXFQx/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">Часть 2 — Выход из голодания (КРИТИЧЕСКИ ВАЖНО)</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 4</span>
+        <span class="lh-title">Что можно есть при выходе</span>
+        <span class="lh-dur">4:10</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Правила выхода:</h4>
+          <div class="recipe-box">Утро 1-го дня:  разбавленный сок 150–200 мл
+Обед 1-го дня: сок (не разбавленный) 200–300 мл
+Ужин:          свежий сок или вода
+Дни 2–7:       только сырые фрукты и овощи
+Неделя 2:      тушёные/варёные овощи, крупы
+Неделя 3:      постепенно всё остальное</div>
+          <h4>Категорически запрещено при выходе:</h4>
+          <ul>
+            <li>Алкоголь, соль, сахар, выпечка</li>
+            <li>Бобовые, орехи, грибы</li>
+            <li>Жиры, майонез, жареное</li>
+            <li>Белая мука, фастфуд</li>
+          </ul>
+          <div class="warn">⚠️ Нарушение выхода = запор, диарея, сильная тошнота. Не торопитесь!</div>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1HszozdCm-uG8kYTAc19fYlIaaOJXDxYV/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 5</span>
+        <span class="lh-title">Как правильно закончить голодание</span>
+        <span class="lh-dur">33:42</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Подробный разбор процесса выхода — психологические и физиологические аспекты.</p>
+          <h4>Типичные ошибки при выходе:</h4>
+          <ul>
+            <li>Переедание в первый день — опасно!</li>
+            <li>Солёная или сладкая еда сразу</li>
+            <li>Физические нагрузки раньше срока</li>
+            <li>Стресс и эмоциональные нагрузки</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1Rvn_xXvm_1KBUXHdbksYmkbhJeSBoBz-/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 6</span>
+        <span class="lh-title">Боли на голодании — что делать</span>
+        <span class="lh-dur">1:12:39</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Возможные боли и их значение:</h4>
+          <ul>
+            <li><strong>Голова</strong> — выход токсинов, нехватка соли (на водном голоде)</li>
+            <li><strong>Живот</strong> — движение паразитов, спазмы кишечника</li>
+            <li><strong>Суставы</strong> — мочевая кислота, воспалительная реакция</li>
+            <li><strong>Печень</strong> — активная детоксикация. КК помогает</li>
+          </ul>
+          <h4>Когда прекратить голодание:</h4>
+          <ul>
+            <li>Боль нарастает и не проходит 2+ часа</li>
+            <li>Обморок или потеря ориентации</li>
+            <li>Сильное сердцебиение</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1dHZRWMywuAcgik78xcuoUsnNUguT13qF/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">Часть 3 — Дополнительные темы</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 7</span>
+        <span class="lh-title">Потеря веса на голодании</span>
+        <span class="lh-dur">7:47</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Сколько реально теряется веса, что именно уходит (вода, жир, мышцы) и как это работает физиологически.</p>
+          <h4>Примерная динамика:</h4>
+          <ul>
+            <li>День 1–2: 1–2 кг (вода + гликоген)</li>
+            <li>День 3–7: 300–500 г/день (жир)</li>
+            <li>После выхода: часть веса возвращается (вода)</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/10SCtKxwhdu_Wk8XdAdMFr2Kp78r9Dd95/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 8</span>
+        <span class="lh-title">Ацидотический криз и эндогенное питание</span>
+        <span class="lh-dur">8:54</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Объяснение самого тяжёлого момента в голодании — перехода на эндогенное питание.</p>
+          <div class="info">💡 Запах ацетона изо рта — хороший знак. Организм перешёл на жиры как топливо.</div>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1DiixMmQ8sKKEdKipBEtOZPILnI-Svvy2/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 9</span>
+        <span class="lh-title">Как часто можно голодать</span>
+        <span class="lh-dur">17:43</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Рекомендации канала:</h4>
+          <ul>
+            <li>7-дневный цикл РДТ: 1 раз в 3–6 месяцев</li>
+            <li>3-дневные: 1 раз в месяц</li>
+            <li>Суточные: 1–2 раза в неделю</li>
+            <li>Интервальное 16:8: ежедневно (базовый режим)</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1J_xZSQXF2Zjv4I0uQ_pVk_WK6gN6cdhe/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 10</span>
+        <span class="lh-title">Кофейная клизма — вопросы и ответы</span>
+        <span class="lh-dur">10:12</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Q&A сессия по кофейной клизме. Подробный рецепт — в разделе <a href="#" onclick="show('coffee')" style="color:var(--accent)">«Кофейная клизма»</a>.</p>
+          <h4>Частые вопросы:</h4>
+          <ul>
+            <li>Можно ли на сухом голоде? — Мини-КК (0,4л)</li>
+            <li>Как часто? — При протравке ежедневно или через день</li>
+            <li>Какой кофе? — Зерновой, светлая/средняя обжарка</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1uGcvBD227MqL9c-pKViGqoT5CMbSnFOi/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 11</span>
+        <span class="lh-title">Голодание при камнях в почках</span>
+        <span class="lh-dur">7:18</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Можно ли голодать при мочекаменной болезни? Нюансы и ограничения.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1dVjLVxA-cqj0wrDUl1hLvK39hDqmdrQf/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 12</span>
+        <span class="lh-title">Новый эфир 2025–2026</span>
+        <span class="lh-dur">~15 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Актуальные обновления по голоданию и РДТ. Опыт участников, новые наблюдения.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1LASTkKXC5xjeW0BvD_Ab-ih0tbUXyt3y/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === АП === -->
+  <div class="section" id="s-ap">
+    <div class="hero">
+      <h2>🛡 Антипаразитарная программа</h2>
+      <p>Третий шаг — после ферментотерапии и голодания. 25 видео с объяснениями протокола, диагностики и техники безопасности.</p>
+      <div class="warn" style="margin-top:10px">⚠️ Не начинайте АП без подготовки — интоксикация будет очень тяжёлой. Сначала ферменты и голодание.</div>
+    </div>
+
+    <div class="sec-divider">Часть 1 — Диагностика и понимание проблемы</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 1</span>
+        <span class="lh-title">Как распознать паразитов</span>
+        <span class="lh-dur">8:53</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Симптомы паразитарной нагрузки:</h4>
+          <ul>
+            <li>Хроническая усталость без причины</li>
+            <li>Кожные высыпания, зуд</li>
+            <li>Проблемы с пищеварением (вздутие, запоры)</li>
+            <li>Скрип зубами ночью (бруксизм)</li>
+            <li>Аллергии без аллергена</li>
+            <li>Зуд в области ануса (особенно ночью)</li>
+          </ul>
+          <h4>Как проверить достоверно:</h4>
+          <ul>
+            <li><strong>УЗИ</strong> у специалиста — лучший метод</li>
+            <li>Кал на яйца глист — только 10–20% случаев</li>
+            <li>Кровь на антитела — неточно</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/19MCnh5oIu8CnKDEGQDJC-4qDvUvhdzB8/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 2</span>
+        <span class="lh-title">Как защититься от паразитов</span>
+        <span class="lh-dur">14:12</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Профилактика:</h4>
+          <ul>
+            <li>Термическая обработка мяса и рыбы</li>
+            <li>Мытьё рук и продуктов</li>
+            <li>Не пить сырую воду из природных источников</li>
+            <li>Регулярная профилактическая протравка (1–2 раза в год)</li>
+          </ul>
+          <h4>Механизм заражения:</h4>
+          <p>Яйца паразитов — микроскопические, передаются через еду, воду, контакт. 100% людей имеют паразитическую нагрузку — вопрос только в количестве.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1zF-PTPciVE0w8XiduzGuhH0H4teCXpVF/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 3</span>
+        <span class="lh-title">Проблема ленточных паразитов</span>
+        <span class="lh-dur">28:08</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Ленточные черви (цестоды) — самая сложная и опасная группа. Почему их трудно обнаружить и как с ними бороться.</p>
+          <h4>Особенности ленточных:</h4>
+          <ul>
+            <li>Могут жить годами (до 25 лет) без симптомов</li>
+            <li>Прикрепляются к стенке кишечника — анализы не видят</li>
+            <li>Продуцируют токсины, подавляющие иммунитет хозяина</li>
+            <li>Голодание 3–5 дней — ленточный ослабевает или отпадает</li>
+          </ul>
+          <h4>Фильм BBC о ленточных червях:</h4>
+          <p>Следующее видео — документальный фильм. Смотрите сразу после этого урока.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1cMbti2U2BOnMRPasweiMoNNFqcr3hiRW/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 4</span>
+        <span class="lh-title">Фильм BBC о ленточных червях</span>
+        <span class="lh-dur">3:32</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Документальный фрагмент BBC о ленточных паразитах — наглядная демонстрация проблемы.</p>
+          <div class="info">💡 Короткое видео — мощная мотивация начать протравку</div>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1BBTgWcKS7J9HUs5Gmuzra46FHo2WWTTQ/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 5</span>
+        <span class="lh-title">Биоплёнки на эндоскопии</span>
+        <span class="lh-dur">3:40</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Реальные видеозаписи с эндоскопии: как выглядят биоплёнки патогенных бактерий и паразитов в кишечнике.</p>
+          <h4>Что такое биоплёнки:</h4>
+          <p>Защитные колонии микроорганизмов, покрытые полисахаридной матрицей. Антибиотики их не пробивают. Только ферменты (Вобэнзим, NAC) разрушают эту защиту.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1WiWvB8K_9hrK8IZq84A7boRXTNm0MUBU/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 6</span>
+        <span class="lh-title">УЗИ-диагностика паразитов (портативный сканер)</span>
+        <span class="lh-dur">46:10</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Как с помощью портативного УЗИ самостоятельно контролировать ситуацию и видеть результаты лечения.</p>
+          <h4>Что видно на УЗИ:</h4>
+          <ul>
+            <li>Эхинококковые кисты в печени</li>
+            <li>Изменения структуры органов</li>
+            <li>Динамика лечения</li>
+          </ul>
+          <p>Специалист: Елена Владимировна (Москва) — <a href="#" onclick="show('contacts')" style="color:var(--accent)">контакты</a></p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1JXS9CT7x4RaTwEfDmANcH3QdsG0lhx-1/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">Часть 2 — Протокол и схемы</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 7</span>
+        <span class="lh-title">Схема против кишечных паразитов</span>
+        <span class="lh-dur">32:27</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Препараты АП:</h4>
+          <ul>
+            <li><strong>Альбендазол</strong> — основной. Убивает нарушая митоз паразита.</li>
+            <li><strong>Пирантел</strong> — парализует (не убивает), мягче переносится</li>
+            <li><strong>Празиквантель</strong> — против ленточных</li>
+          </ul>
+          <h4>Механизм Альбендазола:</h4>
+          <p>Нарушает микротрубочки в клетках паразита → клеточное деление невозможно → паразит погибает. Повреждения необратимы.</p>
+          <div class="warn">⚠️ Альбендазол убивает — интоксикация значительная. Кофейная клизма обязательна.</div>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1-jq_BWXepSgvOOPpgLF0O_I1pcbrCwff/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 8</span>
+        <span class="lh-title">Ответы по натуральным препаратам</span>
+        <span class="lh-dur">31:11</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Натуральные антипаразитарные средства:</h4>
+          <ul>
+            <li>Полынь горькая (artemisia)</li>
+            <li>Чёрный орех (juglans)</li>
+            <li>Гвоздика (clove)</li>
+            <li>NAC (N-ацетилцистеин) — разрушает биоплёнки</li>
+            <li>Берберин — антибактериальный и антипаразитарный</li>
+          </ul>
+          <h4>Место в протоколе:</h4>
+          <p>Натуральные средства — поддержка и мягкая профилактика. Для серьёзной нагрузки нужны фармацевтические препараты.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1uaokxn8wmaN5RKoRkY5Uyt1aCzHXaTSZ/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 9</span>
+        <span class="lh-title">Ответы: биорезонанс и другие методы</span>
+        <span class="lh-dur">1:15:21</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Большой Q&A: работает ли биорезонанс, что с раком щитовидной, вопросы по протоколу.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1Hsq_i6TGeHdMarkodUJlZNdjwiZjmaEa/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">Часть 3 — Большие эфиры и ответы на вопросы</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 10</span>
+        <span class="lh-title">Большой эфир по АП (ч.1)</span>
+        <span class="lh-dur">~3 ч</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text"><p>Полный разбор антипаразитарной программы: схемы, дозировки, ответы на вопросы участников канала.</p></div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1yZ5Zw6khEwPkShQYqqI_jrB_qFS8UHvf/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 11</span>
+        <span class="lh-title">Большой эфир по АП (ч.2)</span>
+        <span class="lh-dur">~3 ч</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text"><p>Продолжение эфира. Техника безопасности, поддерживающие препараты, опыт участников.</p></div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1lqd2e0wjBGzRWIGUA_ORFmdP8wOxiyEF/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 12</span>
+        <span class="lh-title">Большой эфир (ч.3–4)</span>
+        <span class="lh-dur">~4 ч</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text"><p>Продолжение — разбор сложных случаев, ответы на частные вопросы.</p></div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1xcGq_Lq6TWVy6kCQ0DTgiafenRdWRdG2/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 13</span>
+        <span class="lh-title">Эфир — ч.5</span>
+        <span class="lh-dur">~2 ч</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text"><p>Заключительная часть большого эфира по АП.</p></div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1qUyDnvJQKDIpRnx-hAkEC2LErTLZEy5S/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 14–20</span>
+        <span class="lh-title">Серия эфиров — ответы на вопросы</span>
+        <span class="lh-dur">Серия</span>
+      </div>
+      <div class="lesson-body full">
+        <div class="lesson-text" style="border-right:none">
+          <p>Ответы на вопросы участников канала, разбор конкретных ситуаций, корректировка схем.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+            <iframe src="https://drive.google.com/file/d/1CDOZjjrVkaedTbzqP4HMIn5v_YYmMV14/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1MxsRam6ALax1yC9wkTdpWeLEA3cHOr3_/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1Q-eGi1Dy_Eledj6h7ShRDl9XQ78YP9uC/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1oB_qcTFF3T0wsu_-xl0AYmFCXZkAuxhe/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/14_Sss3pOfpymdcjRuMnr_lmlo5bmrwSP/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1i5TuFo7w6cA1zQKeHSNIPn7zZz3lDTni/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 21</span>
+        <span class="lh-title">Токсокароз и другие нематоды</span>
+        <span class="lh-dur">~1 ч</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Разбор токсокароза — паразиты от животных, которые мигрируют в органы человека. Симптомы, диагностика, лечение.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1AQEgr-IrCtNdA1oM6NsqogNlXbZByP6c/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 22–25</span>
+        <span class="lh-title">Новые эфиры 2025–2026</span>
+        <span class="lh-dur">Новые</span>
+      </div>
+      <div class="lesson-body full">
+        <div class="lesson-text" style="border-right:none">
+          <p>Обновлённые протоколы с учётом опыта сотен участников канала. Новые препараты, скорректированные схемы.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+            <iframe src="https://drive.google.com/file/d/1QZqmrbBfnYaeHDGqfGDfZncy_dUTugsG/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/19V9CXNKaAcP6g-LvuTUlQ0Cln9nG4qTw/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1x3UbY9dRB2AKoSk97kOpnWlDYdzh62gV/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/18gss24wr4qjOg5Zah353QJx2JoFCJl9w/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === ФЕРМЕНТАЦИЯ === -->
+  <div class="section" id="s-microbiom">
+    <div class="hero">
+      <h2>🦠 Ферментация и микробиом</h2>
+      <p>Правильное питание — не диета, а новый образ жизни. Ферментированные продукты восстанавливают кишечник лучше любых добавок. 28 видео + рецепты.</p>
+    </div>
+
+    <div class="sec-divider">Часть 1 — Основы ферментации</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 1</span>
+        <span class="lh-title">Введение в ферментацию — зачем это нужно</span>
+        <span class="lh-dur">~1 ч 30 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <p>Почему ферментированная еда — самое мощное пробиотическое средство. Как кишечная микрофлора управляет иммунитетом, настроением и весом.</p>
+          <h4>Микробиом управляет:</h4>
+          <ul>
+            <li>90% серотонина производится в кишечнике</li>
+            <li>70% иммунных клеток живут в ЖКТ</li>
+            <li>Воспаление в кишечнике = воспаление в мозге</li>
+          </ul>
+          <h4>Почему таблетки-пробиотики хуже:</h4>
+          <p>Ферментированные продукты содержат 10¹⁰–10¹² КОЕ/мл, живут в разнообразной среде. Таблетки — 10⁸–10⁹, выживают хуже.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1KrrsyXMyDp16pCm7gSfC6fpZPkhP9LVF/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 2–3</span>
+        <span class="lh-title">Ферментация (продолжение)</span>
+        <span class="lh-dur">~3 ч</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text"><p>Продолжение большого эфира по ферментации — детали, нюансы, ответы на вопросы.</p></div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1HnGNi2_8VTya7Lhc0DsFXybS7VCztap8/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">Часть 2 — Рецепты: йогурт, квас, кисломолочное</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 4</span>
+        <span class="lh-title">Пробиотический йогурт — рецепт и приготовление</span>
+        <span class="lh-dur">~20 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Рецепт базового йогурта:</h4>
+          <div class="recipe-box">Молоко Viola/Parmalat 0.05% UHT — 1 л
+Закваска БакЗдрав (Протект/Пробиотик 25)
+→ 20 часов при 39°C
+Пробиотик 29 → 17 часов
+Lactobif 65 → 15,5 часов
++ инулин 0,5 ст.л.
+pH готового: 4.0–4.4
+Промокод: vladimast</div>
+          <h4>Где взять закваски:</h4>
+          <p>bakzdrav.ru — промокод <code>vladimast</code> даёт скидку.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1sHWW7hjsjqGKkL0dDG3ccjvetxhRzNEc/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 5</span>
+        <span class="lh-title">Кокосовый йогурт на Reuteri</span>
+        <span class="lh-dur">~25 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Рецепт кокосового йогурта:</h4>
+          <div class="recipe-box">Кокосовое молоко 16–19% — 1 л
+Вода — 200 мл
+Reuteri — 0,3 г | Gasseri — 0,2 г
+Инулин — 15–20 г | Закваска — 1,5 г
+37°C — 24 часа</div>
+          <h4>Lactobacillus Reuteri:</h4>
+          <ul>
+            <li>Вырабатывает рейтерин — природный антибиотик</li>
+            <li>Повышает окситоцин — гормон привязанности и счастья</li>
+            <li>Восстанавливает слизистую кишечника</li>
+          </ul>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/16UY98onOIkcWJARTqx4gcHrCbAaiAlpg/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 6</span>
+        <span class="lh-title">Овсяный квас</span>
+        <span class="lh-dur">~20 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Рецепт овсяного кваса:</h4>
+          <div class="recipe-box">Порошок пророщенного овса (талкан) — 120 г
+на 2-литровую банку
+Закваска — 0,4 г
+Инулин — 15–20 г
+1–3 суток при 37–42°C</div>
+          <p><strong>Пророщенный овёс</strong> — другой продукт, чем обычный. Ферменты проростка превращают крахмал в легкоусвояемые сахара и аминокислоты.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1eWhk_mAyeE2f82ZZgw8ep5Owg_NKfn_g/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">Часть 3 — ГФ-продукты (гидролизованные и ферментированные)</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 7</span>
+        <span class="lh-title">ГФ-чечевица — подготовка бобовых без вреда</span>
+        <span class="lh-dur">~25 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Рецепт ГФ-чечевицы:</h4>
+          <div class="recipe-box">Красная чечевица — 450 г
+Вода — 950–1050 мл
+Протеаза 150 мг
+Альфа-амилаза 20 кап
+Альфа-галактозидаза 5 таб
+Фитаза 1/4 ч.л.
+
+1 ч при 90°C → охладить до 50°C
+→ добавить ферменты → 40 мин при 40°C
+→ 1ч 20 мин при 65°C
+Заморозить порциями</div>
+          <h4>Зачем это делать:</h4>
+          <p>Обычные бобовые содержат <strong>фитиновую кислоту</strong> (блокирует минералы) и <strong>лектины</strong> (воспаление). ГФ-обработка нейтрализует оба фактора.</p>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1z_N6y33QKg0-aNvek1zALpuk--PjNZ0b/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 8</span>
+        <span class="lh-title">ГФ-овсянка</span>
+        <span class="lh-dur">~20 мин</span>
+      </div>
+      <div class="lesson-body">
+        <div class="lesson-text">
+          <h4>Рецепт ГФ-овсянки:</h4>
+          <div class="recipe-box">Овсяные хлопья — 1500 г
+Вода — 3600 мл
+Протеаза 360 мг
+Альфа-амилаза 90 кап
+Фитаза 1 ч.л.
+3 часа при 70°C → заморозить</div>
+        </div>
+        <div class="lesson-video">
+          <iframe src="https://drive.google.com/file/d/1ItaIE_TtzpDQQr4USk2n04UQd12K181_/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-divider">Часть 4 — Дополнительные видео и новые эфиры</div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 9–15</span>
+        <span class="lh-title">Серия коротких видео-рецептов</span>
+        <span class="lh-dur">Серия</span>
+      </div>
+      <div class="lesson-body full">
+        <div class="lesson-text" style="border-right:none">
+          <p>Видеорецепты: кокосовый йогурт, рейтуберин, другие варианты ферментированных продуктов.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">
+            <iframe src="https://drive.google.com/file/d/1lVXjP4T3H6LWGuQcwYT5hRcrkQi36i5-/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/10RY_G91dtuFprkitUTRxV3HCbL_V0bte/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1-wopvAe1o25_QDQVBNK17ineQnZn1Dbp/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/19Hs5w1nqW4efGPs9iYTt0Pzdq0MAghOt/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1oYGkOS2nWviePeuw6gKTkZGWrPRn_rBu/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1m7kgMdr-XQ12iWTACTX6yz10xm_KJ3xZ/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1w0h1Q9nM2Dc1VM2AUaCJpdQFkLYoXTlK/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/13n3K9Lw1FLe3UV9VjmreRkc0NzWXDNuI/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1iHpXJQrld6mLYT0ThF0AJJhZBu14OcqD/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lesson">
+      <div class="lesson-head">
+        <span class="lh-num">Урок 16–28</span>
+        <span class="lh-title">Новые эфиры 2024–2026</span>
+        <span class="lh-dur">Серия</span>
+      </div>
+      <div class="lesson-body full">
+        <div class="lesson-text" style="border-right:none">
+          <p>Обновлённые протоколы, новые рецепты и ответы на вопросы.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+            <iframe src="https://drive.google.com/file/d/17_MQSo5a5Px62BbAO2s9UCgRViLhVfer/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1ykbZqpJdx8rJaRcMS7JoqWPKY5R0dC0-/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1jELnoR6nO5YAXFKVG2lvUe1VHrCT1cpL/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1S14o606RFoIErC6IRbAMwD9HKiiPZ3f9/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1IQdVhYYdhl_DgqZV0u-NMTKL4xgg-XQx/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1NMOAc40T-3i0iU5RnsP6BJ37mGqwrJwP/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1doTBdJ7dWge8WU708KDqPYKWptMlSQnJ/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1AxoPwn5HfgRncTRZbu7fquH1D4NuyQPW/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1cXGcReW40ZaRIwVn_PyV5qVfBmtF2mC7/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1iszf8ilotijMrDU6vrqexSWBGcUAEKcX/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1uCcEIOKjrTg3P-LYL4hMcckxzNeH4J1T/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+            <iframe src="https://drive.google.com/file/d/1a62p2i2QGWIKMd4mVPHqf0pg2onxSG-u/preview" allow="autoplay" allowfullscreen style="width:100%;height:220px;border:none;display:block;background:#000"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === КОФЕЙНАЯ КЛИЗМА === -->
+  <div class="section" id="s-coffee">
+    <div class="hero"><h2>☕ Кофейная клизма</h2><p>Мощный инструмент детоксикации печени. Применяется при АП, голодании и в повседневной практике.</p></div>
+    <div class="card"><div class="card-t">🧾 Рецепт</div><div class="card-b">
+      <div class="recipe-box">Зерновой кофе (светлая/средняя обжарка) — 3 ст.л.
+Вода (не из-под крана) — 1 литр
+
+1. Кастрюля (не алюминий) — накрыть, довести до кипения
+2. Без крышки — кипятить 5 минут
+3. Закрыть, медленный огонь — 15 минут
+4. Охладить до 36–39°C, процедить, долить до 1 л
+5. Удерживать в прямой кишке 15 минут</div>
+      <h4>Мини-КК (на сухом голоде):</h4>
+      <div class="recipe-box">1 ст.л. кофе на 0,4–0,5 л воды</div>
+      <h4>Как часто:</h4>
+      <ul>
+        <li>При протравке (АП): ежедневно или через день</li>
+        <li>Без протравки: 1–2 раза в неделю</li>
+        <li>На голодании: 1 раз в день (водный) или мини-КК (сухой)</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <!-- === ЛПС === -->
+  <div class="section" id="s-lps">
+    <div class="hero"><h2>🔬 Липополисахариды и хронические болезни</h2></div>
+    <div class="card"><div class="card-t">Механизм</div><div class="card-b">
+      <p>Насыщенные жиры → нарушение кишечного барьера → ЛПС (фрагменты стенок бактерий) в крови → системное воспаление → хронические болезни.</p>
+      <table><thead><tr><th>Болезнь</th><th>Связь с ЛПС</th></tr></thead><tbody>
+        <tr><td>Диабет 2 типа</td><td>ЛПС → инсулинорезистентность</td></tr>
+        <tr><td>Атеросклероз</td><td>Окисление ЛПНП, бляшки</td></tr>
+        <tr><td>NAFLD (жировая печень)</td><td>Воспаление печени → фиброз</td></tr>
+        <tr><td>Болезнь Альцгеймера</td><td>Нейровоспаление → дегенерация</td></tr>
+        <tr><td>Метаболический синдром</td><td>ЛПС + инсулинорезистентность</td></tr>
+      </tbody></table>
+    </div></div>
+  </div>
+
+  <!-- === РЕЦЕПТЫ === -->
+  <div class="section" id="s-recipes">
+    <div class="hero"><h2>🥗 Где покупать</h2></div>
+    <div class="card"><div class="card-b">
+      <ul>
+        <li>Закваски БакЗдрав: <strong>bakzdrav.ru</strong> (промокод <code>vladimast</code>)</li>
+        <li>Ферменты (амилаза, протеаза, фитаза, липаза) — Ozon</li>
+        <li>Кокосовое молоко Aroy D / Vico Rich — Ozon</li>
+        <li>Инулин бельгийский (botanic+) — Wildberries</li>
+        <li>Кокосовая паста Nattys, Стевия, Льняное масло — Ozon</li>
+        <li>Талкан (пророщенный овёс в порошке) — сайт производителя</li>
+      </ul>
+    </div></div>
+  </div>
+
+  <!-- === КОНТАКТЫ === -->
+  <div class="section" id="s-contacts">
+    <div class="hero"><h2>📞 Контакты</h2></div>
+    <div class="card"><div class="card-t">🔬 УЗИ — Елена Владимировна (Москва)</div><div class="card-b">
+      <p><strong>Телефон:</strong> +7 926 431-87-48</p>
+      <p><strong>Запись через администратора:</strong> +7 989 112-11-49</p>
+      <div class="warn">В клинике не говорить про паразитов — только лично с Еленой.</div>
+    </div></div>
+    <div class="card"><div class="card-t">👤 Владимир Мастеров</div><div class="card-b">
+      <p>Telegram: @vladimast | Бот: @masterzdrav_bot</p>
+      <p>Промокод БакЗдрав: <code style="font-size:13px;background:var(--bg3);padding:3px 10px;border-radius:4px;color:var(--yellow)">vladimast</code></p>
+    </div></div>
+  </div>
+
+  <!-- === ПРАВИЛА === -->
+  <div class="section" id="s-rules">
+    <div class="hero"><h2>📋 Правила чата</h2></div>
+    <div class="card"><div class="card-b">
+      <p><strong>1.</strong> Прежде чем задать вопрос — изучите все закреплённые вкладки.</p>
+      <p><strong>2.</strong> Воспользуйтесь поиском по чату — большинство вопросов уже задавались.</p>
+      <p><strong>3.</strong> Уважительное общение.</p>
+      <p><strong>4.</strong> Без флуда и оффтопа.</p>
+      <p><strong>5.</strong> Копирование материалов без разрешения запрещено.</p>
+    </div></div>
+  </div>
+
+  </div>
+</div>
+
+<script>
+const titles={start:'С чего начать',home:'Обзор тем',faq:'FAQ',ferment:'Ферментотерапия',fasting:'Голодание и РДТ',ap:'АП программа',microbiom:'Ферментация и питание',coffee:'Кофейная клизма',lps:'Липополисахариды',recipes:'Рецепты',contacts:'Контакты',rules:'Правила'};
+function show(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  const s=document.getElementById('s-'+id);
+  if(s)s.classList.add('active');
+  const a=document.querySelector(`nav a[data-s="${id}"]`);
+  if(a)a.classList.add('active');
+  document.getElementById('pt').textContent=titles[id]||id;
+  window.scrollTo(0,0);
+  return false;
+}
+function faq(el){el.parentElement.classList.toggle('open');}
+function search(q){
+  if(!q||q.length<2)return;
+}
+</script>
+</body>
+</html>
