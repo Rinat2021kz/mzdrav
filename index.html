@@ -112,9 +112,39 @@ tr:nth-child(even) td{background:rgba(255,255,255,.02)}
 
 /* Section divider */
 .sec-divider{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;padding:16px 0 8px;border-bottom:1px solid var(--border);margin-bottom:12px;font-weight:600}
+
+/* Hamburger button */
+#menu-btn{display:none;position:fixed;top:10px;left:10px;z-index:200;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:7px 10px;cursor:pointer;color:var(--text);font-size:18px;line-height:1}
+#overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:99}
+#overlay.show{display:block}
+
+/* Mobile styles */
+@media(max-width:768px){
+  #menu-btn{display:flex}
+  #sidebar{transform:translateX(-100%);transition:transform .25s ease;width:260px}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-left:0}
+  .topbar{padding:10px 14px 10px 54px}
+  .content{padding:14px}
+  /* Stack lesson columns vertically */
+  .lesson-body{grid-template-columns:1fr!important}
+  .lesson-text{border-right:none;border-bottom:1px solid var(--border)}
+  /* Full-width iframes */
+  .lesson-video iframe{height:210px!important}
+  /* Tiles grid 1 column */
+  .grid{grid-template-columns:1fr}
+  /* Cards padding */
+  .card{padding:13px 14px}
+  /* Prevent horizontal scroll */
+  body{overflow-x:hidden}
+  .content{max-width:100%}
+  table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+}
 </style>
 </head>
 <body>
+<button id="menu-btn" onclick="toggleMenu()">☰</button>
+<div id="overlay" onclick="closeMenu()"></div>
 <div id="sidebar">
   <div class="sb-head">
     <h1>🌿 Мастерская Здоровья</h1>
@@ -1433,6 +1463,14 @@ Reuteri — 0,3 г | Gasseri — 0,2 г
 
 <script>
 const titles={start:'С чего начать',home:'Обзор тем',faq:'FAQ',ferment:'Ферментотерапия',fasting:'Голодание и РДТ',ap:'АП программа',microbiom:'Ферментация и питание',coffee:'Кофейная клизма',lps:'Липополисахариды',recipes:'Рецепты',contacts:'Контакты',rules:'Правила'};
+function toggleMenu(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('overlay').classList.toggle('show');
+}
+function closeMenu(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('show');
+}
 function show(id){
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
@@ -1442,6 +1480,7 @@ function show(id){
   if(a)a.classList.add('active');
   document.getElementById('pt').textContent=titles[id]||id;
   window.scrollTo(0,0);
+  closeMenu();
   return false;
 }
 function faq(el){el.parentElement.classList.toggle('open');}
